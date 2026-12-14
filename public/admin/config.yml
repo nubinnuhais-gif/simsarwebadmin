@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: nubinnuhais-gif/simsaruladmin
+  repo: nubinnuhais-gif/simsarwebadmin
   branch: main
   # Sign-in is our own email and password page (public/admin/login.js + server/admin-auth), not GitHub's.
 
