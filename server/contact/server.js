@@ -1,22 +1,38 @@
-// POST /api/contact -> one email to the site owner over authenticated SMTP.
+// POST /api/contact -> a new row in the leads Google Sheet and/or one email to the site owner.
 // Stores nothing on disk and never logs message bodies.
+// Sheet: set SHEET_WEBHOOK_URL (+ SHEET_SECRET) to the Apps Script web app attached to the sheet.
+// Email: set the SMTP_* values. At least one of the two must be configured.
 import http from 'node:http';
-import nodemailer from 'nodemailer';
 
 const {
   PORT = '3001', HOST = '127.0.0.1',
   SMTP_HOST, SMTP_PORT = '587', SMTP_SECURE = 'false', SMTP_USER, SMTP_PASS,
   CONTACT_TO, CONTACT_FROM,
+  SHEET_WEBHOOK_URL, SHEET_SECRET = '',
 } = process.env;
 
-for (const [k, v] of Object.entries({ SMTP_HOST, SMTP_USER, SMTP_PASS, CONTACT_TO })) {
-  if (!v) { console.error(`Missing environment variable ${k}`); process.exit(1); }
+const useMail = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && CONTACT_TO);
+const useSheet = Boolean(SHEET_WEBHOOK_URL);
+if (!useMail && !useSheet) { console.error('Set SHEET_WEBHOOK_URL and/or the SMTP_* and CONTACT_TO values.'); process.exit(1); }
+
+let transport = null;
+if (useMail) {
+  const { default: nodemailer } = await import('nodemailer');
+  transport = nodemailer.createTransport({
+    host: SMTP_HOST, port: Number(SMTP_PORT), secure: SMTP_SECURE === 'true',
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  });
 }
 
-const transport = nodemailer.createTransport({
-  host: SMTP_HOST, port: Number(SMTP_PORT), secure: SMTP_SECURE === 'true',
-  auth: { user: SMTP_USER, pass: SMTP_PASS },
-});
+// Adds one row to the Google Sheet through its Apps Script web app.
+const toSheet = async (row) => {
+  const r = await fetch(SHEET_WEBHOOK_URL, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ secret: SHEET_SECRET, ...row }), signal: AbortSignal.timeout(15_000),
+  });
+  const out = await r.json().catch(() => null);
+  if (!r.ok || !out?.ok) throw new Error(`sheet answered ${r.status}`);
+};
 
 // Defence in depth behind nginx's limit_req: 5 messages per IP per 10 minutes.
 const hits = new Map();
@@ -59,19 +75,19 @@ const server = http.createServer(async (req, res) => {
   const message = String(body.message ?? '').trim().slice(0, 5000);
   if (!name || !emailOk(email) || message.length < 2) return send(res, 400, { error: 'Please complete all required fields.' });
 
-  try {
-    await transport.sendMail({
-      from: CONTACT_FROM || SMTP_USER,
-      to: CONTACT_TO,
-      replyTo: `"${name.replace(/"/g, '')}" <${email}>`,
-      subject: `New message from ${name}${company ? ` (${company})` : ''}`,
-      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\n\n${message}\n`,
-    });
-    return send(res, 200, { ok: true });
-  } catch (err) {
-    console.error('SMTP error:', err.code ?? err.message); // never log the message body
-    return send(res, 502, { error: 'Could not send the message.' });
-  }
+  // The message counts as delivered when at least one destination took it.
+  const jobs = [];
+  if (useSheet) jobs.push(toSheet({ name, email, company, message }).catch((err) => { console.error('Sheet error:', err.message); throw err; }));
+  if (useMail) jobs.push(transport.sendMail({
+    from: CONTACT_FROM || SMTP_USER,
+    to: CONTACT_TO,
+    replyTo: `"${name.replace(/"/g, '')}" <${email}>`,
+    subject: `New message from ${name}${company ? ` (${company})` : ''}`,
+    text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\n\n${message}\n`,
+  }).catch((err) => { console.error('SMTP error:', err.code ?? err.message); throw err; })); // never log the message body
+  const done = await Promise.allSettled(jobs);
+  if (done.some((d) => d.status === 'fulfilled')) return send(res, 200, { ok: true });
+  return send(res, 502, { error: 'Could not send the message.' });
 });
 
 server.listen(Number(PORT), HOST, () => console.log(`contact-api listening on ${HOST}:${PORT}`));
