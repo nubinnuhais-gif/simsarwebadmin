@@ -1,6 +1,6 @@
 ---
 title: CLT Flo
-client: CLT Academy
+client: CLT Acad
 category: Product & process
 role:
   - Initiator
