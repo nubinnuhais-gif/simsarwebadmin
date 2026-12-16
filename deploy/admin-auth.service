@@ -13,6 +13,9 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+# Contact-form messages live in /var/lib/site-messages (created by systemd, private to this user).
+StateDirectory=site-messages
+StateDirectoryMode=0700
 
 [Install]
 WantedBy=multi-user.target

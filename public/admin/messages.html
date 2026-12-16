@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Messages — simsarulhaq.com</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Messages sent through the website's contact form. messages.js loads them for a signed-in admin. -->
+  <main class="msgs">
+    <header class="msgs__head">
+      <a href="./"><img src="logo.svg" alt="Simsarul Haq" width="214" height="34" /></a>
+      <a class="msgs__back" href="./">← Back to content</a>
+    </header>
+    <p class="login__eyebrow">Contact form</p>
+    <h1>Messages <em id="msgs-count"></em></h1>
+    <p class="msgs__note" id="msgs-note">Loading…</p>
+    <div class="msgs__tools" id="msgs-tools" hidden>
+      <input id="msgs-search" type="search" placeholder="Search name, email, company or message" aria-label="Search messages" />
+      <button class="msgs__ghost" id="msgs-export" type="button">Download as spreadsheet (CSV)</button>
+    </div>
+    <ul class="msgs__list" id="msgs-list"></ul>
+  </main>
+  <script src="messages.js"></script>
+</body>
+</html>

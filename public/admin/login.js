@@ -21,6 +21,25 @@
     load(DECAP, function () { load(base + 'preview.js'); });
     // Logging out in the manager (or a rejected session) brings back this sign-in page.
     setInterval(function () { if (!localStorage.getItem(KEY)) location.reload(); }, 1000);
+    messagesButton();
+  }
+
+  // A "Messages" button on top of the content manager, with the number of new contact-form messages.
+  function messagesButton() {
+    var link = document.createElement('a');
+    link.className = 'msg-button';
+    link.href = base + 'messages.html';
+    link.textContent = 'Messages';
+    document.body.appendChild(link);
+    var token; try { token = JSON.parse(localStorage.getItem(KEY)).token; } catch (e) { return; }
+    fetch('/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var seen = localStorage.getItem('messages-seen') || '';
+        var fresh = data.messages.filter(function (m) { return m.date > seen; }).length;
+        if (fresh) { var n = document.createElement('span'); n.className = 'msg-button__count'; n.textContent = fresh; link.appendChild(n); }
+      }).catch(function () {});
   }
 
   function fail(message) {

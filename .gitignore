@@ -3,3 +3,4 @@ dist/
 .astro/
 .env
 server/**/node_modules/
+server/.data/

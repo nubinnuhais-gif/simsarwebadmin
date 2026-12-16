@@ -1,8 +1,10 @@
-// POST /api/contact -> a new row in the leads Google Sheet and/or one email to the site owner.
-// Stores nothing on disk and never logs message bodies.
-// Sheet: set SHEET_WEBHOOK_URL (+ SHEET_SECRET) to the Apps Script web app attached to the sheet.
-// Email: set the SMTP_* values. At least one of the two must be configured.
+// POST /api/contact -> saves the message for the admin's Messages page (admin.simsarulhaq.com).
+// Optional extras: a row in a Google Sheet (SHEET_WEBHOOK_URL + SHEET_SECRET) and/or an email (SMTP_*).
+// Messages are kept in one private file on the server; message bodies are never written to the logs.
 import http from 'node:http';
+import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 const {
   PORT = '3001', HOST = '127.0.0.1',
@@ -13,7 +15,12 @@ const {
 
 const useMail = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && CONTACT_TO);
 const useSheet = Boolean(SHEET_WEBHOOK_URL);
-if (!useMail && !useSheet) { console.error('Set SHEET_WEBHOOK_URL and/or the SMTP_* and CONTACT_TO values.'); process.exit(1); }
+
+// On the server systemd provides STATE_DIRECTORY (/var/lib/site-messages); on a development computer it is server/.data.
+const DIR = process.env.STATE_DIRECTORY || fileURLToPath(new URL('../.data', import.meta.url));
+const FILE = `${DIR}/messages.jsonl`;
+await fs.mkdir(DIR, { recursive: true });
+const store = (row) => fs.appendFile(FILE, JSON.stringify({ id: crypto.randomUUID(), date: new Date().toISOString(), ...row }) + '\n', { mode: 0o600 });
 
 let transport = null;
 if (useMail) {
@@ -76,7 +83,7 @@ const server = http.createServer(async (req, res) => {
   if (!name || !emailOk(email) || message.length < 2) return send(res, 400, { error: 'Please complete all required fields.' });
 
   // The message counts as delivered when at least one destination took it.
-  const jobs = [];
+  const jobs = [store({ name, email, company, message }).catch((err) => { console.error('Store error:', err.code ?? err.message); throw err; })];
   if (useSheet) jobs.push(toSheet({ name, email, company, message }).catch((err) => { console.error('Sheet error:', err.message); throw err; }));
   if (useMail) jobs.push(transport.sendMail({
     from: CONTACT_FROM || SMTP_USER,
