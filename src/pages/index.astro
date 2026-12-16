@@ -28,13 +28,20 @@ const person = {
   url: absolute('/'),
   sameAs: [settings.linkedin, settings.instagram, settings.pinterest].filter(Boolean),
 };
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: settings.siteTitle,
+  url: absolute('/'),
+  inLanguage: 'en',
+};
 ---
 <BaseLayout
   title="Simsarul Haq — Creative Thinking & Brand Stories"
   description={settings.defaultDescription}
   path="/"
   home
-  jsonLd={[person]}
+  jsonLd={[person, website]}
 >
   <div class="top">
     <Picture

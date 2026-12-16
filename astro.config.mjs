@@ -1,6 +1,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import http from 'node:http';
+import fs from 'node:fs';
+
+// The blog list page stays out of the sitemap until there is at least one published post.
+const blogDir = new URL('./src/content/blog/', import.meta.url);
+const hasPosts = fs.existsSync(blogDir) && fs.readdirSync(blogDir).some((f) => f.endsWith('.md') && !/^draft:\s*true\s*$/m.test(fs.readFileSync(new URL(f, blogDir), 'utf8')));
 
 // Development only: forwards /api/admin/* to the local sign-in service (3002) and other /api/* calls to the
 // local contact service (3001). On the live server nginx does this.
@@ -32,7 +37,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [
-    sitemap({ filter: (page) => !page.includes('/admin/') && !page.includes('/404') }),
+    sitemap({ filter: (page) => !page.includes('/admin/') && !page.includes('/404') && (hasPosts || !page.endsWith('/blog/')) }),
     devApiProxy,
   ],
   vite: {

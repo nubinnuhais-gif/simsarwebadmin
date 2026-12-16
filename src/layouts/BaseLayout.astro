@@ -20,9 +20,10 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   home?: boolean;
+  noindex?: boolean;
   jsonLd?: object[];
 }
-const { title, description, path, image, type, home = false, jsonLd } = Astro.props;
+const { title, description, path, image, type, home = false, noindex = false, jsonLd } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -36,7 +37,7 @@ const { title, description, path, image, type, home = false, jsonLd } = Astro.pr
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={dmSans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={manrope500} as="font" type="font/woff2" crossorigin />
-    <SEO title={title} description={description} path={path} image={image} type={type} jsonLd={jsonLd} />
+    <SEO title={title} description={description} path={path} image={image} type={type} noindex={noindex} jsonLd={jsonLd} />
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>

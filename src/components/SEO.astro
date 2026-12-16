@@ -17,7 +17,7 @@ const img = image.startsWith('http') ? image : absolute(image);
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+{noindex && <meta name="robots" content="noindex, follow" />}
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={settings.siteTitle} />
 <meta property="og:url" content={canonical} />

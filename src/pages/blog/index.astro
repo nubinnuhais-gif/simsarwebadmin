@@ -15,7 +15,7 @@ const jsonLd = [{
   ],
 }];
 ---
-<BaseLayout title={`${settings.nav.blog} — Simsarul Haq`} description="Notes on ideas, brand stories and creative work by Simsarul Haq." path="/blog/" jsonLd={jsonLd}>
+<BaseLayout title={`${settings.nav.blog} — Marketing, Brand Stories & Creative Work | Simsarul Haq`} description="Notes on marketing ideas, brand storytelling and creative work by Simsarul Haq, a Dubai-based marketing and communication professional." path="/blog/" noindex={posts.length === 0} jsonLd={jsonLd}>
   <section class="page-hero wrap">
     <div class="eyebrow"><span>NOTES</span><span>{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'POST' : 'POSTS'}</span></div>
     <h1>The <em>blog.</em></h1>
