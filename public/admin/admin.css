@@ -142,9 +142,7 @@ label[class*="FieldLabel"]::before, label[class*="FieldLabel"]::after { display:
 [class*="-badge"], [class*="backgroundBadge"] { border-radius: 50px !important; }
 
 /* ---- Messages (contact-form inbox) ---- */
-.msg-button { position: fixed; left: 20px; bottom: 20px; z-index: 400; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 22px; border-radius: 50px; background: var(--blue); color: #fff !important; font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: 0 6px 20px rgba(5, 5, 5, .18); }
-.msg-button:hover { background: var(--blue-dark); }
-.msg-button__count { min-width: 22px; padding: 2px 7px; border-radius: 50px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; }
+.msg-count { margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: 50px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
 .msgs, .msgs * { box-sizing: border-box; }
 .msgs { max-width: 860px; margin: 0 auto; padding: 28px 24px 80px; }
 .msgs__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
